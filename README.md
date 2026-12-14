@@ -1,280 +1,63 @@
-# ⭐ **AI News Summary & Mood Analysis Bot**
+# Dispatch
 
-### *Automated Daily News Fetching • AI Summaries • Sentiment Analysis • HTML Newsletter*
+Dispatch is a personal news desk for technology, business, science and health. Choose topics, generate a briefing, read the stories, and preview the exact newsletter you can send through Gmail. Each completed dashboard edition is saved locally in SQLite and can be reopened or emailed again.
 
----
+## Run the dashboard
 
-## 🧠 **Project Overview**
+Use Python 3.10+ and Node.js 22.12+. From the repository root on Windows:
 
-Modern news consumption is overwhelming. Thousands of articles are published daily, and reading them all is impossible.
-This project solves that problem with **AI-powered automation**.
-
-The **AI News Summary & Mood Analysis Bot** automatically:
-
-* Fetches the latest news from multiple sources
-* Summarizes each article using an AI model
-* Analyzes the overall sentiment (Positive / Neutral / Negative)
-* Generates a clean HTML newsletter
-* (Optional) Sends the newsletter directly to your email
-* (Optional) Runs daily via Kaggle Scheduler
-
-This is a perfect **Capstone Project** for:
-
-✔ Artificial Intelligence
-✔ Automation
-✔ Data Analysis
-✔ NLP
-✔ Cloud Tools
-✔ Python Development
-
----
-
-# 🚀 **Features**
-
-### 🔍 **1. News Fetching**
-
-Fetches articles from:
-
-* NewsAPI
-* RSS feeds
-* Custom newspapers
-
-### 🤖 **2. AI-Powered Summarization**
-
-Uses **Groq / Gemini / OpenAI** (your choice) to generate:
-
-* Short summaries
-* Key points
-* Readable content
-
-### 🎭 **3. Sentiment Analysis**
-
-Classifies each summary into:
-
-* 😊 Positive
-* 😐 Neutral
-* 😡 Negative
-
-Outputs charts & statistics.
-
-### 📰 **4. Automatic Newsletter Creation**
-
-Generates:
-
-* Beautiful HTML report
-* Title, summary, sentiment
-* Link to original article
-
-### 📧 **5. Email Sender (Optional)**
-
-Send the newsletter via Gmail using OAuth.
-
-### ☁️ **6. Kaggle Automation (Optional)**
-
-* Use Kaggle Secrets for API keys
-* Run daily through Kaggle’s scheduler
-
----
-
-# 🏗 **Project Architecture**
-
-```
-📦 AI-News-Summary-Bot
-│
-├── fetch_news.py         # News API & RSS fetcher
-├── summarizer.py         # AI summarization logic (Groq/OpenAI/Gemini)
-├── sentiment.py          # Sentiment analysis
-├── emailer.py            # HTML generation + email sending
-├── utils.py              # Helper functions + environment loader
-├── main.py               # Main orchestrator
-├── templates/
-│   └── newsletter.html   # HTML layout for report
-│
-├── requirements.txt
-└── README.md
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r ".\AI News Summary And Mood Analysis Bot\requirements.txt"
+Copy-Item ".\AI News Summary And Mood Analysis Bot\.env.example" ".\AI News Summary And Mood Analysis Bot\.env"
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+.\.venv\Scripts\python.exe -m uvicorn api:app --app-dir ".\AI News Summary And Mood Analysis Bot" --host 127.0.0.1 --port 8000
 ```
 
----
+On macOS or Linux, use `.venv/bin/python`, `cp` and `npm` for the corresponding commands. Create the local `.env` file once and enter your settings there. Restart the Python server after changing settings.
 
-# 🔧 **Tech Stack**
+Open [the briefing desk](http://127.0.0.1:8000). Select at least one topic and choose **Generate digest**. In the reader, a headline opens the original source. **Preview email** shows the whole saved edition, including stories hidden by the current topic filter. **Archive** lets you reopen an edition by date or topic.
 
-### **Languages & Frameworks**
+| Local setting | Purpose |
+| --- | --- |
+| `GROQ_API_KEY` | Required for new editions. Dispatch uses Groq's `openai/gpt-oss-20b` model. |
+| `NEWSAPI_KEY` | Optional. With a key, the bot tries NewsAPI top headlines first, then Google News RSS if the feed fails or is empty. Without a key it reads RSS directly. |
+| `GMAIL_EMAIL` | Gmail sender address. Required for email delivery. |
+| `GMAIL_APP_PASSWORD` | App password for the sender account. Required for email delivery. |
+| `DISPATCH_DB` | Optional path to the SQLite file. The default is `data/dispatch.sqlite3` in the Python application folder. |
 
-* Python 3.10+
-* HTML / Jinja Template
+The browser and API run on the same local origin. This version is for one person on their own computer. The archive can be read without provider credentials. Use the Gmail address and app password only in the local environment.
 
-### **APIs**
+## How an edition is made
 
-* ⚡ Groq LLM (free & fast)
-* 🔧 NewsAPI
-* ✉ Gmail API (OAuth 2.0)
+1. The backend requests up to three headlines per selected topic, filters unusable links, and removes duplicate URLs.
+2. Groq turns the headline and available publisher excerpt into a short summary and key points. RSS stories carry a **Headline only** label.
+3. VADER scores the tone of the summary as positive, neutral or negative. The completed edition is written to SQLite in one transaction.
+4. The React reader and Jinja email template use the same saved edition. Previewing, filtering and sending reuse that edition. The send endpoint records a request ID so repeating the same successful delivery request does not send it twice.
+5. Gmail acceptance confirms the handoff to SMTP. If the connection drops during delivery, check the sender's Sent folder before trying a new delivery.
 
-### **Tools**
+## Development and tests
 
-* Kaggle Notebook
-* Kaggle Secrets
-* VS Code
-* Google Cloud Console
+Start the API using the command above. Run `npm --prefix frontend run dev` from the repository root for the Vite development server. Its `/api` proxy targets port 8000. The production build is served directly by FastAPI.
 
----
+The Playwright suite starts the real API and built frontend against a temporary SQLite database. It substitutes predictable responses for the news, Groq and mail providers. It covers generation, deduplication, source links, reading on mobile, archive filtering, email previews, delivery retries and failed generation.
 
-# 🔑 **Environment Variables**
-
-Create a `.env` file in the project root:
-
-```
-NEWS_API_KEY=your_newsapi_key
-GROQ_API_KEY=your_groq_key
-SENDER_EMAIL=your@gmail.com
-RECIPIENTS=receiver1@gmail.com,receiver2@gmail.com
-```
-
----
-
-# 🛠 **Setup Guide (LOCAL)**
-
-## 1️⃣ Clone the Repository
-
-```
-git clone https://github.com/yourusername/ai-news-summary-bot.git
-cd ai-news-summary-bot
+```powershell
+cd frontend
+npm.cmd run build
+npx.cmd playwright install chromium
+npm.cmd test
 ```
 
-## 2️⃣ Create Virtual Environment
+For an installed Microsoft Edge browser, set `DISPATCH_BROWSER=msedge` instead of downloading Chromium. The test launcher looks for Python in the repository's `.venv`. Set `DISPATCH_PYTHON` to use a different interpreter.
 
-```
-python -m venv venv
-venv\Scripts\activate   # Windows
-source venv/bin/activate  # Linux/Mac
-```
+## Command-line newsletter
 
-## 3️⃣ Install Dependencies
+The original interactive entry point is available with the same provider settings. It prompts for one recipient, builds an edition from all four topics and sends it immediately.
 
-```
-pip install -r requirements.txt
+```powershell
+.\.venv\Scripts\python.exe ".\AI News Summary And Mood Analysis Bot\main.py"
 ```
 
-## 4️⃣ Add `.env`
-
-Create a `.env` file and paste your API keys.
-
-## 5️⃣ Run the Project
-
-```
-python main.py
-```
-
----
-
-# 📡 **Gmail API Setup (If Using Email Sending)**
-
-### 1. Go to Google Cloud Console
-
-[https://console.cloud.google.com](https://console.cloud.google.com)
-
-### 2. Create a new project
-
-Name it: **AI News Bot**
-
-### 3. Enable Gmail API
-
-`API & Services → Library → Gmail API → Enable`
-
-### 4. Create OAuth Consent Screen
-
-* User Type: External
-* Add yourself as "Test User"
-
-### 5. Create OAuth Credentials
-
-`Credentials → Create → OAuth Client ID → Desktop App`
-
-Download `credentials.json`
-
-Place it in your project folder.
-
-When you run the bot, a browser will open → sign in → token.json will be created.
-
----
-
-# 🤖 **Running Inside Kaggle**
-
-### **1️⃣ Open Kaggle Notebook**
-
-[https://www.kaggle.com/code](https://www.kaggle.com/code)
-
-### **2️⃣ Upload Project Files**
-
-Upload all Python files into the notebook.
-
-### **3️⃣ Add Secrets**
-
-Right side → Secrets → Add:
-
-* `GROQ_API_KEY`
-* `NEWS_API_KEY`
-
-### **4️⃣ Add OAuth File**
-
-Right side → Input → Upload → `credentials.json`
-
-### **5️⃣ Run the notebook**
-
-Click **Run All**
-
-### **6️⃣ Automate (Optional)**
-
-Kaggle → Schedule → Run daily/weekly
-
----
-
-# 📈 **Example Output (Newsletter Preview)**
-
-```
-📰 AI News Summary - Nov 29, 2025
-
-1. OpenAI releases GPT-6 preview
-   Summary: ...
-   Sentiment: Positive
-   Link: https://...
-
-2. Google launches Gemini 3.0
-   Summary: ...
-   Sentiment: Neutral
-   Link: https://...
-```
-
----
-
-# 🧪 **Troubleshooting**
-
-### ❌ API key not found
-
-→ Ensure `.env` exists and environment variables load properly.
-
-### ❌ Gmail OAuth "App blocked"
-
-→ Add yourself as a Test User in Google Cloud.
-
-### ❌ Summarizer not working
-
-→ You hit model limits → switch to Groq (free).
-
-### ❌ Kaggle error: NameError
-
-→ Ignore console errors, only code cells matter.
-
----
-
-# ❤️ **Credits**
-
-Developed by **Nitin Mehra**
-B.Tech CSE
-Capstone Automation Project — 2025
-
----
-
-# 📜 **License**
-
-MIT License
-Free to use, modify, and build on.
+Developed by **Nitin Mehra** as a B.Tech CSE capstone project. MIT License.

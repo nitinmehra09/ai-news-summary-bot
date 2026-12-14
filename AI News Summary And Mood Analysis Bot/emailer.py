@@ -1,25 +1,27 @@
 import smtplib
-from email.mime.text import MIMEText
+import ssl
+from email.message import EmailMessage
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
 from utils import get_env
 
+SUBJECT = "Your AI Daily News Digest"
+templates = Environment(loader=FileSystemLoader(Path(__file__).parent / "templates"),
+                        autoescape=select_autoescape(["html"]))
+
+
+def render_newsletter_html(articles, date_str):
+    return templates.get_template("newsletter_template.html").render(articles=articles, date=date_str)
+
+
 def send_email(subject, body_html, to_email):
-
-    email = get_env("GMAIL_EMAIL")
-    app_password = get_env("GMAIL_APP_PASSWORD")
-
-    msg = MIMEText(body_html, "html")
-    msg["Subject"] = subject
-    msg["From"] = email
-    msg["To"] = to_email
-
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
-        server.login(email, app_password)
-        server.sendmail(email, to_email, msg.as_string())
-
-    print("Email sent successfully!")
-
-def render_newsletter_html(articles, date_str, template="templates/newsletter_template.html"):
-    from jinja2 import Template
-    with open(template, "r", encoding="utf-8") as f:
-        tpl = Template(f.read())
-    return tpl.render(articles=articles, date=date_str)
+    message = EmailMessage()
+    message["Subject"] = subject
+    message["From"] = get_env("GMAIL_EMAIL")
+    message["To"] = to_email
+    message.set_content(body_html, subtype="html")
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=25, context=ssl.create_default_context()) as server:
+        server.login(get_env("GMAIL_EMAIL"), get_env("GMAIL_APP_PASSWORD").replace(" ", ""))
+        server.send_message(message)

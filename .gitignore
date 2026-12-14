@@ -1,0 +1,19 @@
+# Local settings and personal digest history
+.env
+.env.*
+!.env.example
+credentials.json
+token.json
+data/
+*.sqlite3*
+*.db
+# Runtime and frontend build output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+dist/
+test-results/
+playwright-report/

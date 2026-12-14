@@ -1,1 +1,20 @@
-<!DOCTYPE html><html><body><h2>AI Daily — {{ date }}</h2>{% for a in articles %}<div><h3>{{ a.title }}</h3>{{ a.summary_html|safe }}<p>Mood: {{ a.mood }} {{ a.mood_icon }}</p></div>{% endfor %}</body></html>
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Your AI Daily News Digest</title></head>
+<body style="margin:0;background:#faf8f2;color:#252624;font:16px/1.55 Georgia,serif">
+<main style="max-width:620px;margin:auto;padding:30px 24px">
+  <header style="border-bottom:3px double #333;padding-bottom:16px">
+    <div style="font:13px Arial,sans-serif;color:#a33820">DISPATCH &nbsp; / &nbsp; {{ date }}</div>
+    <h1 style="margin:8px 0 0;font-size:42px;font-weight:normal">The Daily Brief</h1>
+  </header>
+  {% for a in articles %}
+  <article style="border-bottom:1px solid #d7d4ca;padding:20px 0">
+    <div style="font:13px Arial,sans-serif">{{ a.category|capitalize }} &middot; {{ a.source }}{% if a.headline_only %} &middot; Headline only{% endif %}</div>
+    <h2 style="margin:8px 0;font-size:24px"><a style="color:#252624" href="{{ a.url }}">{{ a.title }}</a></h2>
+    <p>{{ a.summary }}</p>
+    {% if a.points %}<ul>{% for point in a.points %}<li>{{ point }}</li>{% endfor %}</ul>{% endif %}
+    <small style="font:13px Arial,sans-serif">Summary tone &middot; {{ a.mood }}</small>
+  </article>
+  {% endfor %}
+</main>
+</body></html>
